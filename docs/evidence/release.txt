@@ -1,0 +1,11 @@
+# envshield v0.1.0 release verification (2026-12-11T10:06:11Z)
+
+url: https://github.com/kahl-desifn/envshield/releases/tag/v0.1.0
+workflow run 48760023893: linux-musl, windows-msvc, publish all success
+
+$ file envshield
+/tmp/es2/envshield: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), static-pie linked, BuildID[sha1]=eda1cd8d033d9b264a9d31f29fc19adb53fd9c51, not stripped
+$ ldd envshield
+	statically linked
+$ ./envshield --version
+envshield 0.1.0
