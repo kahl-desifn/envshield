@@ -17,9 +17,8 @@ ok 15  clean tree exits 0
 ok 16  clean tree reports zero findings
 ok 17  --fail-on none keeps the run green
 ok 18  --no-entropy drops the entropy finding
-FAIL 19  self scan of this repository is clean
-        exit=1 output=HIGH  private-key-block            src/scanner.rs:174:14  ----...(31 chars)|scanned 27 files: 1 findings, 32 suppressed
+ok 19  self scan of this repository is clean
 ok 20  rules command lists the builtin rules
 ok 21  rules command lists twelve rules
 ----
-e2e: 21 checks, 1 failures
+e2e: 21 checks, 0 failures

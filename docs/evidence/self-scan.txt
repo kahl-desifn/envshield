@@ -1,3 +1,2 @@
-HIGH  private-key-block            src/scanner.rs:174:14  ----...(31 chars)
-scanned 26 files: 1 findings, 32 suppressed
-exit=1
+scanned 26 files: 0 findings, 33 suppressed
+exit=0

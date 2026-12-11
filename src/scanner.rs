@@ -171,7 +171,7 @@ mod tests {
         let dir = tempfile::tempdir().expect("temp dir");
         std::fs::write(
             dir.path().join("server.pem"),
-            "-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA0Zx9Qm2Lp7Rt4Vb8Nc3Kd6Wf1Hy5Jg0\n-----END RSA PRIVATE KEY-----\n",
+            "-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA0Zx9Qm2Lp7Rt4Vb8Nc3Kd6Wf1Hy5Jg0\n-----END RSA PRIVATE KEY-----\n", // envshield:allow
         )
         .expect("write");
         let report = scan(dir.path(), &ScanConfig::default()).expect("scan");

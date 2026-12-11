@@ -1,4 +1,4 @@
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.29s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.35s
 
      Running tests/scanner_integration.rs (target/debug/build/envshield/1b42d9be8f12a5da/out/scanner_integration-1b42d9be8f12a5da)
 
@@ -8,7 +8,7 @@ test entropy_rule_can_be_disabled ... ok
 test finds_planted_secrets_across_file_types ... ok
 test ignore_file_and_rule_switch_work ... ok
 
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
 
    Doc-tests envshield
 
