@@ -1,0 +1,8 @@
+HIGH  aws-access-key-id            aws.env:1:19  AKIA...(20 chars)
+HIGH  connection-string-password   db.env:1:29  s3...(10 chars)
+HIGH  github-token                 github.yml:2:10  ghp_...(40 chars)
+LOW   high-entropy-string          random.txt:1:16  Zx9Q...(30 chars)
+HIGH  private-key-block            server.pem:1:1  ----...(31 chars)
+HIGH  stripe-key                   stripe.js:1:35  sk_l...(32 chars)
+scanned 8 files: 6 findings, 1 suppressed
+exit=1

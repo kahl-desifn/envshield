@@ -1,0 +1,24 @@
+binary: envshield 0.1.0
+ok 01  corpus with planted secrets exits 1
+ok 02  corpus reports the aws key
+ok 03  corpus reports the github token
+ok 04  corpus reports the stripe key
+ok 05  corpus reports the database password
+ok 06  corpus reports the private key block
+ok 07  corpus reports the unlabelled high entropy token
+ok 08  placeholder key is suppressed
+ok 09  json output exits 1
+ok 10  json reports at least six findings
+ok 11  json never contains the raw aws key
+ok 12  json never contains the raw github token
+ok 13  json never contains the raw database password
+ok 14  json counts suppressed matches
+ok 15  clean tree exits 0
+ok 16  clean tree reports zero findings
+ok 17  --fail-on none keeps the run green
+ok 18  --no-entropy drops the entropy finding
+ok 19  self scan of this repository is clean
+ok 20  rules command lists the builtin rules
+ok 21  rules command lists twelve rules
+----
+e2e: 21 checks, 0 failures
