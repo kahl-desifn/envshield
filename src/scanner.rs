@@ -56,13 +56,22 @@ fn scan_text(
     text: &str,
     report: &mut ScanReport,
 ) {
+    let mut inside_pem = false;
     for (index, line) in text.lines().enumerate() {
+        // Base64 body lines of a PEM block are high entropy by construction.
+        if line.contains("-----BEGIN") {
+            inside_pem = true;
+        } else if line.contains("-----END") {
+            inside_pem = false;
+        }
         if Allowlist::line_allows(line) {
             report.suppressed += 1;
             continue;
         }
         let mut matches = rules.scan_line(line);
-        if config.entropy_enabled {
+        // A line this long is a minified bundle or an embedded blob; entropy
+        // there is meaningless.
+        if config.entropy_enabled && !inside_pem && line.len() <= MAX_ENTROPY_LINE_BYTES {
             // An entropy hit inside a value a format rule already caught is the
             // same secret twice, so keep only the more specific rule.
             let entropy =
@@ -97,6 +106,9 @@ fn scan_text(
         }
     }
 }
+
+/// Longest line the entropy rule will look at.
+pub const MAX_ENTROPY_LINE_BYTES: usize = 1000;
 
 /// Show enough of a secret to recognise it, never enough to use it.
 pub fn redact(secret: &str) -> String {
@@ -152,6 +164,31 @@ mod tests {
         assert_eq!(report.findings[0].rule, "aws-access-key-id");
         assert_eq!(report.findings[0].line, 1);
         assert_eq!(report.suppressed, 1);
+    }
+
+    #[test]
+    fn pem_body_lines_do_not_produce_entropy_findings() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        std::fs::write(
+            dir.path().join("server.pem"),
+            "-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA0Zx9Qm2Lp7Rt4Vb8Nc3Kd6Wf1Hy5Jg0\n-----END RSA PRIVATE KEY-----\n",
+        )
+        .expect("write");
+        let report = scan(dir.path(), &ScanConfig::default()).expect("scan");
+        let rules: Vec<&str> = report.findings.iter().map(|f| f.rule).collect();
+        assert_eq!(rules, ["private-key-block"]);
+    }
+
+    #[test]
+    fn long_lines_are_not_entropy_scanned() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let long = format!(
+            "var x = \"{}\";\n",
+            "Zx9Qm2Lp7Rt4Vb8Nc3Kd6Wf1Hy5".repeat(60)
+        );
+        std::fs::write(dir.path().join("bundle.js"), long).expect("write");
+        let report = scan(dir.path(), &ScanConfig::default()).expect("scan");
+        assert!(report.findings.is_empty());
     }
 
     #[test]

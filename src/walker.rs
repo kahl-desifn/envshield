@@ -9,6 +9,30 @@ use crate::error::{io, Result};
 /// Largest file worth scanning; bigger files are almost always data blobs.
 pub const MAX_FILE_BYTES: u64 = 4 * 1024 * 1024;
 
+/// Lockfiles are full of integrity hashes that look exactly like secrets.
+const SKIP_FILE_NAMES: [&str; 10] = [
+    "package-lock.json",
+    "yarn.lock",
+    "pnpm-lock.yaml",
+    "Cargo.lock",
+    "poetry.lock",
+    "uv.lock",
+    "go.sum",
+    "composer.lock",
+    "Gemfile.lock",
+    "npm-shrinkwrap.json",
+];
+
+/// Minified bundles and source maps: generated blobs, not hand-written code.
+const SKIP_FILE_SUFFIXES: [&str; 4] = [".min.js", ".min.css", ".map", ".bundle.js"];
+
+fn skip_file(name: &str) -> bool {
+    SKIP_FILE_NAMES.contains(&name)
+        || SKIP_FILE_SUFFIXES
+            .iter()
+            .any(|suffix| name.ends_with(suffix))
+}
+
 /// Collect scannable files under `root`.
 pub fn collect(root: &Path, allowlist: &Allowlist) -> Result<Vec<PathBuf>> {
     let mut files = Vec::new();
@@ -40,6 +64,13 @@ fn walk(
             }
             walk(root, &path, skip, allowlist, out)?;
         } else if file_type.is_file() {
+            let name = path
+                .file_name()
+                .and_then(|n| n.to_str())
+                .unwrap_or_default();
+            if skip_file(name) {
+                continue;
+            }
             let relative = path.strip_prefix(root).unwrap_or(&path);
             if allowlist.ignores_path(relative) {
                 continue;
@@ -66,6 +97,25 @@ pub fn read_text(path: &Path) -> Result<Option<String>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn skips_lockfiles_and_minified_bundles() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        fs::write(dir.path().join("package-lock.json"), "{}").expect("write");
+        fs::write(dir.path().join("app.min.js"), "var a=1;").expect("write");
+        fs::write(dir.path().join("keep.js"), "var a = 1;").expect("write");
+        let files = collect(dir.path(), &Allowlist::default()).expect("collect");
+        let names: Vec<String> = files
+            .iter()
+            .map(|p| {
+                p.file_name()
+                    .unwrap_or_default()
+                    .to_string_lossy()
+                    .to_string()
+            })
+            .collect();
+        assert_eq!(names, ["keep.js"]);
+    }
 
     #[test]
     fn skips_vendor_trees_and_binaries() {

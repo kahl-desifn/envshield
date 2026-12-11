@@ -1,0 +1,11 @@
+# envshield benchmarks
+
+Machine: 1 vCPU, 1 GB RAM, Linux 7.3.4, rustc 1.100.1 (20ddd0171 2026-11-25).
+Release profile: lto = "thin", codegen-units = 1. Best of 3 runs, peak RSS from VmHWM (2 ms polling).
+
+| repository | files | time | peak RSS |
+| --- | --- | --- | --- |
+| axios (530 files) | 68 ms | 5.9 MB |
+| serde (347 files) | 33 ms | 4.7 MB |
+| ripgrep (227 files) | 65 ms | 4.9 MB |
+| requests (126 files) | 19 ms | 7.2 MB |

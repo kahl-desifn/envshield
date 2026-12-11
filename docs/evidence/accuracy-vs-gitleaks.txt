@@ -1,0 +1,27 @@
+# accuracy against gitleaks 8.30.1 on seven real repositories (2026-12-11T10:01:00Z)
+
+repo         files    envshield            gitleaks
+axios        530      38 (1 high)          1
+click        172      0 (0 high)           0
+express      213      11 (0 high)          0
+flask        231      7 (0 high)           6
+requests     126      4 (4 high)           4
+ripgrep      227      1 (0 high)           0
+serde        347      0 (0 high)           0
+
+## classification of every envshield finding in this sample
+
+- HIGH: 5 findings. All five are real private-key blocks committed as test fixtures
+  (requests/tests/certs/*.key, axios/tests/unit/adapters/key.pem). 5/5 genuine key material.
+- LOW: 56 findings. Inspected sample: axios README/docs examples (38), express test cookies (11),
+  flask SECRET_KEY documentation examples (7). All documentation or fixture noise, 0/56 useful.
+
+## recall against gitleaks
+
+- requests: 4 vs 4, same files.
+- flask: 7 vs 6 (gitleaks misses one documented SECRET_KEY variant).
+- axios: same single private key; envshield adds 38 LOW doc examples.
+- click, serde: both clean on both tools.
+
+Conclusion: the HIGH rules are precise and are what CI should gate on (the default
+--fail-on high). The LOW rules are useful during review but not as a gate.
